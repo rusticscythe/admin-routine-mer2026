@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procurement Bot — Card Messages & Setup Guide</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',Sarabun,sans-serif; background:#F8FAFC; color:#0F172A; font-size:14px; line-height:1.65; }
+
+/* ── Hero ── */
+.hero { background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 100%); color:#fff; padding:36px 48px 32px; }
+.hero h1 { font-size:24px; font-weight:700; }
+.hero p { color:#94A3B8; margin-top:6px; font-size:13px; }
+.hero .tag { display:inline-block; background:#0EA5E9; color:#fff; font-size:11px; font-weight:600; padding:3px 10px; border-radius:999px; margin-right:6px; }
+
+/* ── Nav tabs ── */
+.tabs { display:flex; gap:0; background:#1E3A5F; padding:0 48px; overflow-x:auto; }
+.tab { padding:12px 20px; font-size:13px; font-weight:600; color:#94A3B8; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }
+.tab.active { color:#38BDF8; border-bottom-color:#38BDF8; }
+
+/* ── Container ── */
+.container { max-width:1100px; margin:0 auto; padding:32px 24px 64px; }
+.page { display:none; }
+.page.active { display:block; }
+
+.section-title { font-size:15px; font-weight:700; color:#1E3A5F; margin:36px 0 14px; display:flex; align-items:center; gap:8px; }
+.section-title::before { content:''; display:block; width:4px; height:20px; background:#0EA5E9; border-radius:2px; }
+.section-sub { font-size:12px; color:#64748B; margin-top:-10px; margin-bottom:16px; }
+
+/* ── LINE Card mockup ── */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; }
+.line-card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.08); border:1px solid #E2E8F0; }
+.line-card .card-header { padding:14px 16px 12px; display:flex; align-items:flex-start; gap:10px; }
+.line-card .card-header .icon-wrap { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.line-card .card-header .meta { flex:1; }
+.line-card .card-header .task-label { font-size:10px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; }
+.line-card .card-header h3 { font-size:14px; font-weight:700; margin-top:2px; }
+.line-card .divider { height:1px; background:#F1F5F9; margin:0 16px; }
+.line-card .card-body { padding:14px 16px; }
+.line-card .why-box { background:#F8FAFC; border-left:3px solid #94A3B8; padding:8px 10px; border-radius:0 6px 6px 0; margin-bottom:10px; font-size:12px; color:#475569; }
+.line-card .why-box strong { color:#0F172A; font-size:11px; display:block; margin-bottom:2px; letter-spacing:0.3px; }
+.line-card .how-title { font-size:11px; font-weight:700; color:#64748B; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:6px; }
+.line-card .how-list { list-style:none; }
+.line-card .how-list li { font-size:12px; color:#374151; padding:3px 0; display:flex; gap:6px; align-items:flex-start; }
+.line-card .how-list li .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.line-card .example-box { margin-top:10px; background:#0F172A; border-radius:8px; padding:10px 12px; }
+.line-card .example-box .ex-label { font-size:10px; font-weight:700; color:#94A3B8; letter-spacing:0.5px; margin-bottom:6px; }
+.line-card .example-box pre { font-size:11px; color:#E2E8F0; font-family:monospace; white-space:pre-wrap; line-height:1.8; }
+.line-card .card-footer { padding:10px 16px 14px; display:flex; justify-content:space-between; align-items:center; }
+.line-card .deadline-pill { font-size:11px; font-weight:600; padding:3px 10px; border-radius:999px; }
+.line-card .send-time { font-size:11px; color:#94A3B8; }
+
+/* colors per card */
+.daily .card-header .icon-wrap { background:#FFF7ED; }
+.daily .card-header .task-label { color:#EA580C; }
+.daily .card-header h3 { color:#9A3412; }
+.daily .divider { background:#FEF3C7; }
+.daily .deadline-pill { background:#FEF3C7; color:#92400E; }
+
+.w1 .card-header .icon-wrap { background:#EFF6FF; }
+.w1 .card-header .task-label { color:#2563EB; }
+.w1 .card-header h3 { color:#1E40AF; }
+.w1 .deadline-pill { background:#DBEAFE; color:#1E40AF; }
+
+.w2 .card-header .icon-wrap { background:#F0FDF4; }
+.w2 .card-header .task-label { color:#16A34A; }
+.w2 .card-header h3 { color:#14532D; }
+.w2 .deadline-pill { background:#DCFCE7; color:#14532D; }
+
+.w3 .card-header .icon-wrap { background:#FFFBEB; }
+.w3 .card-header .task-label { color:#D97706; }
+.w3 .card-header h3 { color:#78350F; }
+.w3 .deadline-pill { background:#FEF9C3; color:#713F12; }
+
+.w4 .card-header .icon-wrap { background:#FDF4FF; }
+.w4 .card-header .task-label { color:#9333EA; }
+.w4 .card-header h3 { color:#581C87; }
+.w4 .deadline-pill { background:#F3E8FF; color:#581C87; }
+
+/* ── Bot Setup ── */
+.setup-steps { display:grid; grid-template-columns:1fr; gap:0; }
+.step { display:flex; gap:20px; padding:20px 0; border-bottom:1px solid #F1F5F9; }
+.step:last-child { border-bottom:none; }
+.step-num { width:32px; height:32px; border-radius:50%; background:#0EA5E9; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.step-content h4 { font-size:14px; font-weight:700; color:#1E3A5F; margin-bottom:6px; }
+.step-content p { font-size:13px; color:#475569; line-height:1.7; }
+.step-content .code-block { background:#0F172A; color:#E2E8F0; border-radius:8px; padding:12px 14px; font-family:monospace; font-size:12px; line-height:1.8; margin-top:8px; white-space:pre-wrap; }
+.step-content .note { background:#F0F9FF; border:1px solid #BAE6FD; border-radius:6px; padding:8px 12px; font-size:12px; color:#0C4A6E; margin-top:8px; }
+
+/* ── Flex stack ── */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.card-plain { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:20px; }
+.card-plain h4 { font-size:13px; font-weight:700; color:#1E3A5F; margin-bottom:10px; }
+.card-plain ul { list-style:none; }
+.card-plain ul li { font-size:12px; color:#475569; padding:5px 0; border-bottom:1px solid #F8FAFC; display:flex; gap:8px; align-items:flex-start; }
+.card-plain ul li:last-child { border:none; }
+.card-plain ul li .li-icon { flex-shrink:0; }
+
+/* ── Admin workflow ── */
+.admin-flow { display:grid; grid-template-columns:repeat(5,1fr); gap:0; background:#fff; border:1px solid #E2E8F0; border-radius:12px; overflow:hidden; }
+.admin-step { padding:16px 14px; border-right:1px solid #F1F5F9; text-align:center; }
+.admin-step:last-child { border-right:none; }
+.admin-step .step-icon { font-size:22px; margin-bottom:8px; }
+.admin-step .step-label { font-size:10px; font-weight:700; color:#94A3B8; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:4px; }
+.admin-step .step-text { font-size:12px; color:#374151; line-height:1.5; }
+
+.schedule-table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; }
+.schedule-table th { background:#1E3A5F; color:#fff; padding:10px 14px; text-align:left; font-size:12px; }
+.schedule-table td { padding:10px 14px; font-size:12px; border-bottom:1px solid #F1F5F9; vertical-align:top; }
+.schedule-table tr:last-child td { border:none; }
+.schedule-table tr:nth-child(even) td { background:#F8FAFC; }
+.pill { display:inline-block; font-size:10px; font-weight:600; padding:2px 8px; border-radius:999px; }
+.pill-blue { background:#DBEAFE; color:#1E40AF; }
+.pill-green { background:#DCFCE7; color:#166534; }
+.pill-orange { background:#FEF3C7; color:#92400E; }
+.pill-purple { background:#F3E8FF; color:#6B21A8; }
+.pill-gray { background:#F1F5F9; color:#475569; }
+
+hr { border:none; border-top:1px solid #E2E8F0; margin:28px 0; }
+.footnote { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:14px 18px; font-size:12px; color:#14532D; margin-top:16px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🤖 Procurement Bot — Design Document</h1>
+  <p>
+    <span class="tag">เมืองวัสดุ อุบลฯ</span>
+    LINE Messaging API · Card Messages · Admin Workflow · Bot Setup Guide
+  </p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPage('cards')">💬 Card Messages</div>
+  <div class="tab" onclick="showPage('schedule')">📅 ตารางแจ้งเตือน</div>
+  <div class="tab" onclick="showPage('admin')">👤 Admin Workflow</div>
+  <div class="tab" onclick="showPage('setup')">⚙️ Bot Setup Guide</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 1 : CARD MESSAGES
+════════════════════════════════════════ -->
+<div id="page-cards" class="page active">
+<div class="container">
+
+  <div class="section-title">Daily Card — ทุกวันทำการ</div>
+  <p class="section-sub">ส่งทุกเช้า 08:45 น. ก่อนเปิดร้าน · ใช้เวลาทำ 5–10 นาที</p>
+  <div class="cards-grid">
+
+    <div class="line-card daily">
+      <div class="card-header">
+        <div class="icon-wrap">📊</div>
+        <div class="meta">
+          <div class="task-label">Daily · ทุกวัน</div>
+          <h3>เช็ค MVDesktop → แจ้ง Big Lot &amp; Shortage</h3>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="why-box">
+          <strong>🎯 ทำไมสำคัญ</strong>
+          จับสัญญาณรายวันก่อนใคร — Big Lot ที่ไม่ได้เตรียมสต๊อกไว้อาจทำให้ของขาด, Shortage ที่รู้ช้าทำให้เสียยอดขายและลูกค้า
+        </div>
+        <div class="how-title">📋 ทำอะไรบ้าง</div>
+        <ul class="how-list">
+          <li><span class="dot" style="background:#EA580C"></span>เปิด MVDesktop → ดู order ที่เข้ามาวันนี้ในหมวดของตัวเอง</li>
+          <li><span class="dot" style="background:#EA580C"></span>เช็ค Big Lot: order เดียว &gt; 50,000 บาท หรือ &gt; 3× ปริมาณปกติ</li>
+          <li><span class="dot" style="background:#EA580C"></span>เช็ค Shortage: สต๊อกเหลือ &lt; 7 วัน ตามอัตราขาย</li>
+          <li><span class="dot" style="background:#EA580C"></span>ส่งรายงานใน LINE กลุ่ม ก่อน 09:30 น.</li>
+        </ul>
+        <div class="example-box">
+          <div class="ex-label">💬 ตัวอย่างข้อความที่ส่ง</div>
+          <pre>📅 15/01 | พี่นก | เครื่องมือช่าง
+🔴 BIG LOT: ดอกสว่านชุด X-Force 50 ชุด
+   → ลูกค้า: บ.รับเหมา ABC
+   → แผน: โทรยืนยันส่งได้ 17/01
+🟡 SHORTAGE: สกัดลม 4" เหลือ 3 วัน
+   → แผน: สั่งเพิ่ม 20 ชิ้ววันนี้
+━━━━━━━━━━━━━
+📅 15/01 | แอน | ห้องน้ำ
+✅ ปกติ ไม่มีอะไรผิดปกติ</pre>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="deadline-pill">⏰ ส่งก่อน 09:30 น.</span>
+        <span class="send-time">Bot แจ้ง 08:45 น.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEEKLY W1 -->
+  <div class="section-title" style="margin-top:40px;">Week 1 — โครงสร้างราคา &amp; ตลาด</div>
+  <p class="section-sub">สัปดาห์แรกของทุกเดือน · ส่งภายในวันศุกร์</p>
+  <div class="cards-grid">
+
+    <div class="line-card w1">
+      <div class="card-header">
+        <div class="icon-wrap">💰</div>
+        <div class="meta">
+          <div class="task-label">Week 1 · ราคา &amp; ตลาด</div>
+          <h3>Class A Pricing + สำรวจคู่แข่ง + Sale In/Out</h3>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="why-box">
+          <strong>🎯 ทำไมสำคัญ</strong>
+          ราคา Class A คือ "หน้าร้าน" ที่ลูกค้าเปรียบก่อนตัดสินใจ ถ้าเราแพงกว่าคู่แข่งโดยไม่รู้ตัว จะเสียยอดขายโดยไม่รู้สาเหตุ
+        </div>
+        <div class="how-title">📋 ทำอะไรบ้าง (เลือกอย่างน้อย 1 วิธี)</div>
+        <ul class="how-list">
+          <li><span class="dot" style="background:#2563EB"></span><strong>วิธี A:</strong> แนบไฟล์ต้นทุน/ราคาที่ปกติใช้คำนวณ (Excel ที่มีอยู่แล้วได้เลย)</li>
+          <li><span class="dot" style="background:#2563EB"></span><strong>วิธี B:</strong> รายงาน 5 item ที่ไปสำรวจราคาคู่แข่งมา (ราคาเรา vs คู่แข่ง)</li>
+          <li><span class="dot" style="background:#2563EB"></span>ระบุ Sale In เป้าเดือนนี้: อิงแบรนด์ที่กำหนด หรืออิงเป้าร้านก็ได้</li>
+          <li><span class="dot" style="background:#2563EB"></span>ระบุ Sale Out เป้าเดือนนี้: ยอดที่คาดว่าจะขายออกได้</li>
+        </ul>
+        <div class="example-box">
+          <div class="ex-label">💬 ตัวอย่างข้อความที่ส่ง</div>
+          <pre>📋 W1-ราคา | พี่นาง | ไฟฟ้า&แสงสว่าง
+
+📎 [แนบไฟล์ราคา LED Philips.xlsx]
+
+หรือ (ถ้าส่งแบบสำรวจ 5 item)
+
+สินค้า          | เรา    | HomePro | Global
+LED 9W Philips  | 129฿  | 139฿   | 125฿  ← แพงกว่า!
+สายไฟ VAF 1×4  | 18฿/ม | 19฿    | 17฿
+...
+
+🎯 Sale In เดือนนี้: 280,000฿ (เป้าแบรนด์ Philips)
+🎯 Sale Out เดือนนี้: 320,000฿ (เป้าร้าน)
+⚠️ สังเกต: LED 9W เราแพง Global 2฿ ขอปรับราคาด้วยนะคะ</pre>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="deadline-pill">⏰ ส่งภายในวันศุกร์ W1</span>
+        <span class="send-time">Bot แจ้ง วันจันทร์ 08:00 น.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEEKLY W2 -->
+  <div class="section-title" style="margin-top:40px;">Week 2 — สำรวจคลัง &amp; Display</div>
+  <p class="section-sub">สัปดาห์ที่สองของทุกเดือน · ส่งภายในวันพุธ (ให้เวลาเดินสำรวจ 2 วัน)</p>
+  <div class="cards-grid">
+
+    <div class="line-card w2">
+      <div class="card-header">
+        <div class="icon-wrap">🏭</div>
+        <div class="meta">
+          <div class="task-label">Week 2 · คลัง &amp; Display</div>
+          <h3>เดินสำรวจคลัง + ตรวจ Display on Shelf / Mock-up</h3>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="why-box">
+          <strong>🎯 ทำไมสำคัญ</strong>
+          สินค้าที่ไม่ถูก display หรือ mock-up ดีพอ ขายยาก เพราะลูกค้าไม่เห็น ไม่จับต้อง ไม่ตัดสินใจซื้อ — จัดซื้อต้องเป็นคนผลักดันจุดนี้ด้วย
+        </div>
+        <div class="how-title">📋 ทำอะไรบ้าง</div>
+        <ul class="how-list">
+          <li><span class="dot" style="background:#16A34A"></span>เดินดูคลัง: ของกองซ้อนถูกต้อง? มีเสียหาย/หมดอายุ? แยกล็อตชัดเจน?</li>
+          <li><span class="dot" style="background:#16A34A"></span>เดินดูพื้นที่ขาย: shelf ครบ? สินค้า Class A อยู่ตำแหน่งที่เห็นง่าย?</li>
+          <li><span class="dot" style="background:#16A34A"></span>เช็ค ตัวโชว์ / mock-up: ยังใช้งานได้? อัปเดตล่าสุด? มีที่ต้องซ่อมหรือสร้างใหม่?</li>
+          <li><span class="dot" style="background:#16A34A"></span>ถ่ายรูป 1–3 รูป ถ้าพบปัญหาหรือจัดใหม่สำเร็จ</li>
+        </ul>
+        <div class="example-box">
+          <div class="ex-label">💬 ตัวอย่างข้อความที่ส่ง</div>
+          <pre>🏭 W2-คลัง | ป๊อกกี้ | พื้น/ผนัง/ฝ้า
+
+📦 คลัง: กระเบื้อง Cotto 60×60 กองสูงเกิน
+   → แจ้งคลังจัดใหม่แล้ว ✅
+🛍️ Shelf: ตัวอย่างกระเบื้องใหม่ยังไม่ติด
+   → รอ supplier ส่งตัวอย่าง 18/01
+🎨 Mock-up: ห้องน้ำ set A โชว์ดีอยู่ ✅
+            ห้องน้ำ set B ก๊อกหักต้องเปลี่ยน
+   → แจ้งช่างซ่อมแล้ว ETA 20/01
+📸 [รูปคลัง] [รูป mock-up ที่ต้องแก้]</pre>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="deadline-pill">⏰ ส่งภายในวันพุธ W2</span>
+        <span class="send-time">Bot แจ้ง วันจันทร์ 08:00 น.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEEKLY W3 -->
+  <div class="section-title" style="margin-top:40px;">Week 3 — Inventory &amp; Online Channel</div>
+  <p class="section-sub">สัปดาห์ที่สามของทุกเดือน · ส่งภายในวันพฤหัสบดี</p>
+  <div class="cards-grid">
+
+    <div class="line-card w3">
+      <div class="card-header">
+        <div class="icon-wrap">📦</div>
+        <div class="meta">
+          <div class="task-label">Week 3 · สต๊อก &amp; ออนไลน์</div>
+          <h3>รีวิว Inventory + เร่งยอด + Online Channel Report</h3>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="why-box">
+          <strong>🎯 ทำไมสำคัญ</strong>
+          สต๊อกค้างกินเงินทุน ต้องเคลียร์ก่อนสิ้นเดือน ส่วน online channel ถ้าไม่ดูแลสม่ำเสมอ สินค้าล้าสมัย ราคาผิด หรือขาด listing ทำให้เสียยอดโดยไม่รู้ตัว
+        </div>
+        <div class="how-title">📋 ทำอะไรบ้าง</div>
+        <ul class="how-list">
+          <li><span class="dot" style="background:#D97706"></span><strong>Inventory:</strong> ดูสินค้าที่ค้างนาน &gt;60 วัน เสนอแผนระบาย (ลดราคา / bundle / โปร)</li>
+          <li><span class="dot" style="background:#D97706"></span><strong>เร่งยอด:</strong> ระบุสินค้าที่ต้องเร่ง พร้อมแผน action สั้นๆ</li>
+          <li><span class="dot" style="background:#D97706"></span><strong>Online — ยอด:</strong> หมวดของตัวเองมียอดขายออนไลน์ไหมเดือนนี้?</li>
+          <li><span class="dot" style="background:#D97706"></span><strong>Online — ราคา/โปร:</strong> มีการปรับราคาหรือทำโปรโมชั่นอะไรไหม?</li>
+          <li><span class="dot" style="background:#D97706"></span><strong>Online — ปัญหา:</strong> มี review แย่ / สินค้าแสดงผิด / stock ไม่ sync?</li>
+          <li><span class="dot" style="background:#D97706"></span><strong>Online — รายการสินค้า:</strong> อยากเพิ่ม listing ไหน? อยากลบ/ปิด listing ไหน?</li>
+        </ul>
+        <div class="example-box">
+          <div class="ex-label">💬 ตัวอย่างข้อความที่ส่ง</div>
+          <pre>📦 W3-สต๊อก | แอน | ห้องน้ำ
+
+🗃️ ค้าง &gt;60 วัน:
+   - ชักโครก A-Brand รุ่น X: 8 ชิ้น (3 เดือน)
+   → แผน: ลด 15% + post FB สัปดาห์นี้
+   - ก๊อกผสม Chrome series: 12 ชิ้น
+   → แผน: bundle กับอ่างล้างหน้า
+
+🚀 เร่งยอด: ฝักบัว Rain รุ่นใหม่ ยอดยังน้อย
+   → ขอทีม sales ช่วยแนะนำลูกค้า project
+
+🌐 Online (Shopee / Line Shopping):
+   - ยอด: มีออเดอร์ 3 รายการ รวม 2,400฿
+   - ราคา: ปรับ ก๊อก Cotto +5% แล้ว
+   - ปัญหา: ชักโครก B-model รูปแสดงผิดรุ่น
+     → แจ้งทีม online แก้แล้ว ✅
+   - เพิ่ม listing: ฝักบัว Rain 3 รุ่นใหม่
+   - ลบ listing: ก๊อก discontinued 2 รายการ</pre>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="deadline-pill">⏰ ส่งภายในวันพฤหัส W3</span>
+        <span class="send-time">Bot แจ้ง วันจันทร์ 08:00 น.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEEKLY W4 -->
+  <div class="section-title" style="margin-top:40px;">Week 4 — สรุปเดือน &amp; แผนหน้า &amp; New Item</div>
+  <p class="section-sub">สัปดาห์สุดท้ายของทุกเดือน · ส่งก่อนประชุมทีม</p>
+  <div class="cards-grid">
+
+    <div class="line-card w4">
+      <div class="card-header">
+        <div class="icon-wrap">📊</div>
+        <div class="meta">
+          <div class="task-label">Week 4 · สรุป &amp; แผน</div>
+          <h3>สรุปผลเดือน + แผนเดือนหน้า + New Item Proposal</h3>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-body">
+        <div class="why-box">
+          <strong>🎯 ทำไมสำคัญ</strong>
+          การสรุปตนเองสอนให้คิดเป็นเหตุเป็นผล ไม่ใช่แค่รายงานตัวเลข แต่ "รู้ว่าทำไม" เดือนนี้ดีหรือแย่ และ New Item proposal ทำให้จัดซื้อเป็นคนขับ range สินค้าของร้าน
+        </div>
+        <div class="how-title">📋 ทำอะไรบ้าง</div>
+        <ul class="how-list">
+          <li><span class="dot" style="background:#9333EA"></span>ดูยอดขายหมวดตนเองจาก MVDesktop เทียบกับเป้า</li>
+          <li><span class="dot" style="background:#9333EA"></span>เขียน 1 สิ่งที่ดี + 1 สิ่งที่ต้องแก้ (สั้น ตรง ไม่ต้องสวยงาม)</li>
+          <li><span class="dot" style="background:#9333EA"></span>วางแผนเดือนหน้า: 3 action ที่จะทำ (ระบุว่าทำอะไร เมื่อไร วัดผลยังไง)</li>
+          <li><span class="dot" style="background:#9333EA"></span>New Item: ถ้ามีสินค้าที่อยากเสนอเข้า ระบุชื่อ supplier ราคา และเหตุผลสั้นๆ</li>
+        </ul>
+        <div class="example-box">
+          <div class="ex-label">💬 ตัวอย่างข้อความที่ส่ง</div>
+          <pre>📊 W4-สรุป | พี่อ้อม | สีและอุปกรณ์
+
+💰 ยอดเดือนนี้: 380,000฿
+   เป้า: 420,000฿ → ทำได้ 90.5%
+✅ ดี: สี TOA ขายดีมาก ลูกค้า project เพิ่ม
+❌ ต้องแก้: สีรองพื้นค้างสต๊อกมากเกินไป
+
+📅 แผนเดือนหน้า:
+   1. ทำโปร bundle "สี+รองพื้น" ราคาพิเศษ
+      → ทำภายใน 5/02 วัดจากยอด bundle
+   2. เพิ่มตัวอย่างสีโทนใหม่ที่ชั้นวาง
+      → ประสาน supplier ภายใน 8/02
+   3. ติดตามลูกค้า project 3 รายที่ pending
+      → โทรหาทุกคนภายใน 7/02
+
+🆕 New Item:
+   - สีทาพื้นไม้ระเบียง Beger ราคา 350฿/ลิตร
+   - Supplier: บ.xxx โทร 08x-xxxx
+   - เหตุผล: ลูกค้าถามบ่อย เราไม่มีขาย
+     คู่แข่ง Global House มีแล้ว</pre>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="deadline-pill">⏰ ส่งก่อนวันประชุม 1 วัน</span>
+        <span class="send-time">Bot แจ้ง วันจันทร์ W4 08:00 น.</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 2 : SCHEDULE
+════════════════════════════════════════ -->
+<div id="page-schedule" class="page">
+<div class="container">
+
+  <div class="section-title">ตารางการแจ้งเตือนของ Bot</div>
+  <p class="section-sub">Bot ส่ง card message เข้า LINE กลุ่ม "ทีมจัดซื้อ — Report" ตามเวลาที่กำหนด</p>
+
+  <table class="schedule-table">
+    <tr>
+      <th>เวลา</th><th>วัน/สัปดาห์</th><th>Task</th><th>Deadline ที่แจ้ง</th><th>หมายเหตุ</th>
+    </tr>
+    <tr>
+      <td><strong>08:45</strong></td>
+      <td><span class="pill pill-orange">ทุกวัน จ–ศ</span></td>
+      <td>Daily: เช็ค MVDesktop → Big Lot &amp; Shortage</td>
+      <td>ส่งก่อน 09:30 น.</td>
+      <td>ถ้าไม่มีอะไร ส่ง "✅ ปกติ" ก็พอ</td>
+    </tr>
+    <tr>
+      <td><strong>08:00</strong></td>
+      <td><span class="pill pill-blue">จันทร์ W1</span></td>
+      <td>Week 1: Class A Pricing + สำรวจคู่แข่ง + Sale In/Out</td>
+      <td>ส่งภายในวันศุกร์ W1</td>
+      <td>แนบไฟล์ได้เลย หรือส่ง 5 item</td>
+    </tr>
+    <tr>
+      <td><strong>08:00</strong></td>
+      <td><span class="pill pill-green">จันทร์ W2</span></td>
+      <td>Week 2: สำรวจคลัง + Display on Shelf + Mock-up</td>
+      <td>ส่งภายในวันพุธ W2</td>
+      <td>ถ่ายรูปถ้าพบปัญหา</td>
+    </tr>
+    <tr>
+      <td><strong>08:00</strong></td>
+      <td><span class="pill pill-orange">จันทร์ W3</span></td>
+      <td>Week 3: Inventory review + Online channel report</td>
+      <td>ส่งภายในวันพฤหัส W3</td>
+      <td>รวม เพิ่ม/ลบ listing ด้วย</td>
+    </tr>
+    <tr>
+      <td><strong>08:00</strong></td>
+      <td><span class="pill pill-purple">จันทร์ W4</span></td>
+      <td>Week 4: สรุปเดือน + แผนหน้า + New Item proposal</td>
+      <td>ส่งก่อนประชุม 1 วัน</td>
+      <td>เตรียมนำเสนอในประชุมด้วย</td>
+    </tr>
+    <tr>
+      <td><strong>16:00</strong></td>
+      <td><span class="pill pill-gray">ศุกร์ทุกสัปดาห์</span></td>
+      <td>[Admin] ตรวจ checklist ว่าใครส่งครบ</td>
+      <td>—</td>
+      <td>Admin แจ้ง gentle nudge ถ้าใครยังค้าง</td>
+    </tr>
+    <tr>
+      <td><strong>09:00</strong></td>
+      <td><span class="pill pill-gray">จันทร์ต้นเดือน</span></td>
+      <td>Bot ส่ง "ปฏิทินเดือนนี้" — สรุป deadline ทั้งเดือน</td>
+      <td>—</td>
+      <td>ให้ทีมเห็นภาพล่วงหน้าทั้งเดือน</td>
+    </tr>
+  </table>
+
+  <div class="section-title" style="margin-top:36px;">ข้อความ "ปฏิทินเดือนนี้" (ส่งต้นเดือน)</div>
+  <div style="background:#0F172A; border-radius:12px; padding:20px 24px; color:#E2E8F0; font-family:monospace; font-size:13px; line-height:2;">
+📅 <strong style="color:#38BDF8">กุมภาพันธ์ 2568 — ปฏิทิน Routine จัดซื้อ</strong>
+<br><br>
+📊 Daily (ทุกวัน จ–ศ): เช็ค MVDesktop → ส่ง Big Lot/Shortage ก่อน 09:30 น.
+<br><br>
+<span style="color:#93C5FD">📋 Week 1 (3–7 ก.พ.)</span>
+→ โครงสร้างราคา + สำรวจคู่แข่ง + Sale In/Out
+→ Deadline: วันศุกร์ 7 ก.พ.
+<br><br>
+<span style="color:#86EFAC">🏭 Week 2 (10–14 ก.พ.)</span>
+→ สำรวจคลัง + Display + Mock-up
+→ Deadline: วันพุธ 12 ก.พ.
+<br><br>
+<span style="color:#FDE68A">📦 Week 3 (17–21 ก.พ.)</span>
+→ Inventory + Online channel
+→ Deadline: วันพฤหัส 20 ก.พ.
+<br><br>
+<span style="color:#D8B4FE">📊 Week 4 (24–28 ก.พ.)</span>
+→ สรุปเดือน + แผนหน้า + New Item
+→ Deadline: วันพฤหัส 27 ก.พ. (ก่อนประชุม 1 วัน)
+<br><br>
+💪 ขอให้ทุกคนส่งตรงเวลานะคะ ขอบคุณมากๆ เลย!
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 3 : ADMIN WORKFLOW
+════════════════════════════════════════ -->
+<div id="page-admin" class="page">
+<div class="container">
+
+  <div class="section-title">Admin Workflow — รวบรวมข้อมูลในช่วงแรก</div>
+  <p class="section-sub">Admin 1 คนทำหน้าที่รวบรวมข้อมูลจาก LINE กลุ่ม → รวมลง Notion ทุกสัปดาห์</p>
+
+  <div class="admin-flow">
+    <div class="admin-step">
+      <div class="step-icon">📲</div>
+      <div class="step-label">Step 1</div>
+      <div class="step-text">ทีมส่งรายงานใน LINE กลุ่ม ตาม format + deadline</div>
+    </div>
+    <div class="admin-step">
+      <div class="step-icon">📋</div>
+      <div class="step-label">Step 2</div>
+      <div class="step-text">Admin รวบรวมทุกวันศุกร์ เช็คว่าครบทุกคนไหม</div>
+    </div>
+    <div class="admin-step">
+      <div class="step-icon">🗄️</div>
+      <div class="step-label">Step 3</div>
+      <div class="step-text">Copy ข้อมูลลง Notion Database ตาม tab ที่กำหนด</div>
+    </div>
+    <div class="admin-step">
+      <div class="step-icon">🚩</div>
+      <div class="step-label">Step 4</div>
+      <div class="step-text">Tag BR_Flag = ✓ บน item ที่สำคัญพอจะเข้า BR</div>
+    </div>
+    <div class="admin-step">
+      <div class="step-icon">📊</div>
+      <div class="step-label">Step 5</div>
+      <div class="step-text">โบ pull ข้อมูลจาก Notion ทำ BR ได้เลยสิ้นเดือน</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:36px;">Admin Checklist รายสัปดาห์</div>
+  <div class="two-col">
+    <div class="card-plain">
+      <h4>✅ ตรวจสอบ (ทุกวันศุกร์ 15:30 น.)</h4>
+      <ul>
+        <li><span class="li-icon">□</span> Daily reports ส่งครบทุกวันในสัปดาห์นี้ไหม?</li>
+        <li><span class="li-icon">□</span> Weekly task ที่ครบ deadline ส่งครบไหม?</li>
+        <li><span class="li-icon">□</span> มี action item ที่ระบุใน report ที่ต้องติดตามไหม?</li>
+        <li><span class="li-icon">□</span> copy ลง Notion ครบแล้วหรือยัง?</li>
+        <li><span class="li-icon">□</span> ใครยังค้าง → แจ้ง gentle nudge ใน LINE</li>
+      </ul>
+    </div>
+    <div class="card-plain">
+      <h4>🚩 วิธี tag BR_Flag ใน Notion</h4>
+      <ul>
+        <li><span class="li-icon">→</span> Big Lot &gt; 200,000 บาท หรือลูกค้า project ใหม่ = ✓</li>
+        <li><span class="li-icon">→</span> Shortage ที่กระทบยอดขายจริง = ✓</li>
+        <li><span class="li-icon">→</span> ราคาต่างจากคู่แข่ง &gt;5% (แพงกว่า) = ✓</li>
+        <li><span class="li-icon">→</span> สินค้าค้าง &gt;90 วัน มูลค่า &gt;30,000 บาท = ✓</li>
+        <li><span class="li-icon">→</span> New Item ที่เสนอครั้งแรก = ✓</li>
+        <li><span class="li-icon">→</span> Online ปัญหาที่ยังไม่ resolve = ✓</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:36px;">ตัวอย่าง Gentle Nudge Message</div>
+  <div style="background:#0F172A; border-radius:12px; padding:20px 24px; color:#E2E8F0; font-family:monospace; font-size:13px; line-height:2;">
+💬 <strong style="color:#38BDF8">ตัวอย่าง gentle nudge (ส่งเป็น DM หรือ tag ในกลุ่ม)</strong>
+<br><br>
+@พี่นก สวัสดีค่ะ รายงาน W1-ราคา ยังไม่เห็นนะคะ
+ถ้ายุ่งอยู่ ส่งแบบสั้นๆ แค่ไฟล์ราคาเดิม + เป้า Sale In/Out ก็ได้เลยค่ะ
+ขอบคุณมากเลยค่ะ 🙏
+<br><br>
+<strong style="color:#94A3B8">// หลักการ: ลด friction ก่อน ไม่ใช่เพิ่มแรงกดดัน
+// บอกว่า "ส่งแบบย่อได้" เพื่อให้ไม่มีข้อแก้ตัว</strong>
+  </div>
+
+  <div class="footnote">
+    <strong>💡 Admin ที่เหมาะสมในช่วงแรก</strong> ควรเป็นคนที่เข้าถึงข้อมูล Notion ได้ เข้าใจ context ของทุกหมวด และมี seniority พอที่จะ nudge เพื่อนร่วมทีม — โบอาจทำเองในช่วงแรก 1–2 เดือน แล้วค่อย delegate ให้ทีม
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE 4 : BOT SETUP
+════════════════════════════════════════ -->
+<div id="page-setup" class="page">
+<div class="container">
+
+  <div class="section-title">Bot Architecture</div>
+  <div class="two-col" style="margin-bottom:24px;">
+    <div class="card-plain">
+      <h4>🔧 Components ที่ต้องใช้</h4>
+      <ul>
+        <li><span class="li-icon">1.</span> <strong>LINE Messaging API</strong> — สร้าง Bot ในกลุ่ม</li>
+        <li><span class="li-icon">2.</span> <strong>n8n (มีอยู่แล้ว)</strong> — Scheduler + ส่ง message</li>
+        <li><span class="li-icon">3.</span> <strong>Notion API</strong> — รับข้อมูลเข้า Database</li>
+        <li><span class="li-icon">4.</span> LINE Group "ทีมจัดซื้อ — Report" (กลุ่มใหม่แยกต่างหาก)</li>
+      </ul>
+    </div>
+    <div class="card-plain">
+      <h4>💰 ค่าใช้จ่าย</h4>
+      <ul>
+        <li><span class="li-icon">✅</span> LINE Messaging API: <strong>ฟรี</strong> (Messaging API Free tier)</li>
+        <li><span class="li-icon">✅</span> n8n: มีอยู่แล้ว ไม่มีค่าเพิ่ม</li>
+        <li><span class="li-icon">✅</span> Notion: มีอยู่แล้ว ไม่มีค่าเพิ่ม</li>
+        <li><span class="li-icon">⚠️</span> LINE OA (ถ้าอยากใช้ push message แบบ scheduled) Free = 200 msg/เดือน; หรือใช้ n8n push แทนได้</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">ขั้นตอน Setup</div>
+  <div class="setup-steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>สร้าง LINE Bot ผ่าน LINE Developers Console</h4>
+        <p>ไปที่ <strong>developers.line.biz</strong> → สร้าง Provider → สร้าง Channel (Messaging API) → ตั้งชื่อ "เมืองวัสดุ Procurement Bot" → เปิดใช้ Messaging API</p>
+        <div class="note">📌 จด <strong>Channel Access Token</strong> และ <strong>Channel Secret</strong> ไว้ใช้ใน n8n</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>เพิ่ม Bot เข้ากลุ่ม LINE</h4>
+        <p>สร้าง LINE Group ใหม่: "ทีมจัดซื้อ — Report" → เพิ่มสมาชิกทุกคน → เพิ่ม Bot เข้ากลุ่ม → Bot จะได้ <strong>Group ID</strong> จากการส่ง event แรก</p>
+        <div class="code-block">// วิธีหา Group ID:
+// ตั้ง Webhook URL ใน LINE console → ส่งข้อความในกลุ่ม
+// ดู log ใน n8n → source.groupId คือ Group ID ที่ต้องการ</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>สร้าง n8n Workflow: Scheduler → LINE Push</h4>
+        <p>ใช้ n8n ที่มีอยู่แล้วสร้าง workflow สำหรับแต่ละ schedule — เป็น pattern เดียวกันทุกตัว เปลี่ยนแค่ cron time และข้อความ</p>
+        <div class="code-block">// n8n Workflow Structure:
+[Schedule Trigger]
+   cron: "45 8 * * 1-5"  // Daily: 08:45 จ–ศ
+   cron: "0 8 * * 1"     // Weekly: จันทร์ 08:00
+   cron: "0 9 1 * *"     // Monthly: วันที่ 1 ของเดือน 09:00
+
+→ [HTTP Request Node]
+   Method: POST
+   URL: https://api.line.me/v2/bot/message/push
+   Headers:
+     Authorization: Bearer {{Channel_Access_Token}}
+     Content-Type: application/json
+   Body:
+     {
+       "to": "{{GROUP_ID}}",
+       "messages": [{
+         "type": "text",
+         "text": "{{message_content}}"
+       }]
+     }</div>
+        <div class="note">💡 n8n มี LINE node สำเร็จรูปด้วย ลอง search "LINE" ใน node list ได้เลย — ถ้ามีให้ใช้ node นั้น ไม่ต้อง HTTP request เอง</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Flex Message (Card แบบสวย) — Optional แต่แนะนำ</h4>
+        <p>LINE รองรับ Flex Message ที่แสดงเป็น card มีสี มี button — ทำให้ดูเป็นทางการและอ่านง่ายกว่า plain text</p>
+        <div class="code-block">// ตัวอย่าง Flex Message JSON สำหรับ Daily Card:
+{
+  "type": "flex",
+  "altText": "📊 Daily Check: เช็ค MVDesktop วันนี้",
+  "contents": {
+    "type": "bubble",
+    "header": {
+      "type": "box", "layout": "vertical",
+      "backgroundColor": "#0F172A",
+      "contents": [{
+        "type": "text",
+        "text": "📊 Daily Check",
+        "color": "#38BDF8", "size": "lg", "weight": "bold"
+      },{
+        "type": "text",
+        "text": "เช็ค MVDesktop → แจ้ง Big Lot & Shortage",
+        "color": "#94A3B8", "size": "sm", "wrap": true
+      }]
+    },
+    "body": {
+      "type": "box", "layout": "vertical", "spacing": "md",
+      "contents": [
+        {"type":"text","text":"🎯 ทำไมสำคัญ","weight":"bold","size":"sm"},
+        {"type":"text","text":"จับสัญญาณรายวันก่อนใคร — Big Lot ที่ไม่ได้เตรียมสต๊อกอาจทำให้ของขาด","size":"xs","color":"#64748B","wrap":true},
+        {"type":"separator"},
+        {"type":"text","text":"📋 ทำอะไรบ้าง","weight":"bold","size":"sm"},
+        {"type":"text","text":"1. เปิด MVDesktop ดู order วันนี้\n2. Big Lot = order > 50,000฿\n3. Shortage = สต๊อก < 7 วัน\n4. ส่งรายงานก่อน 09:30 น.","size":"xs","wrap":true}
+      ]
+    },
+    "footer": {
+      "type": "box", "layout": "horizontal",
+      "contents": [{
+        "type": "text", "text": "⏰ ส่งก่อน 09:30 น.",
+        "size": "xs", "color": "#EA580C", "weight": "bold"
+      }]
+    }
+  }
+}</div>
+        <div class="note">🔗 ใช้ <strong>LINE Flex Message Simulator</strong> (developers.line.biz/flex-simulator/) ออกแบบ card แบบ drag-and-drop แล้ว copy JSON มาใส่ใน n8n ได้เลย</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Test ก่อน go live</h4>
+        <p>ทดสอบ send message ด้วย n8n manual trigger → เช็คว่า Bot ส่งเข้ากลุ่มได้จริง → ทดสอบ schedule ครั้งแรกกับกลุ่มทดสอบก่อน → Go live กับกลุ่มจริง</p>
+        <div class="note">⚠️ <strong>ข้อควรระวัง:</strong> LINE Messaging API Free tier จำกัด 200 push message/เดือน — ถ้าส่งหลายกลุ่มหรือบ่อยมาก ให้ใช้ Reply message แทน หรืออัปเกรดเป็น plan ที่สูงขึ้น (ราคาถูกมาก ~350฿/เดือน สำหรับ 500 msg)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-title">สรุป: Timeline Setup</div>
+  <table class="schedule-table">
+    <tr><th>วัน</th><th>งาน</th><th>ใครทำ</th><th>เวลาโดยประมาณ</th></tr>
+    <tr><td>วันที่ 1</td><td>สร้าง LINE Bot + ได้ Channel Token</td><td>โบ</td><td>30 นาที</td></tr>
+    <tr><td>วันที่ 1</td><td>สร้าง LINE กลุ่มใหม่ + เพิ่มทีม + เพิ่ม Bot</td><td>โบ</td><td>15 นาที</td></tr>
+    <tr><td>วันที่ 2</td><td>สร้าง n8n workflow สำหรับ Daily reminder</td><td>โบ / IT</td><td>1–2 ชั่วโมง</td></tr>
+    <tr><td>วันที่ 3</td><td>เพิ่ม Weekly reminders (W1–W4) + Monthly calendar</td><td>โบ / IT</td><td>1 ชั่วโมง</td></tr>
+    <tr><td>วันที่ 4</td><td>ทดสอบ + แก้ไข + brief ทีมในประชุม</td><td>โบ</td><td>1 ชั่วโมง</td></tr>
+    <tr><td>วันที่ 5+</td><td>Go live — เริ่ม Daily routine</td><td>ทุกคน</td><td>—</td></tr>
+  </table>
+
+</div>
+</div>
+
+<script>
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
